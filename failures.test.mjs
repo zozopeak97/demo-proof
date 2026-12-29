@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {spawnSync} from 'node:child_process';import {mkdtemp,access} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath} from 'node:url';import {explain} from './failures.mjs';
+const cli=fileURLToPath(new URL('./proof.mjs',import.meta.url));
+const run=(args,env)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',env:{...process.env,...env}});
+test('a missing Chromium gives the install command, exit 3 and no report',async()=>{const dir=await mkdtemp(join(tmpdir(),'nobrowser-')),out=join(dir,'out.html');const r=run([out],{PLAYWRIGHT_BROWSERS_PATH:dir});assert.equal(r.status,3);assert.match(r.stderr,/Chromium is not installed\. Run: npx/);assert.equal(r.stderr.trim().split('\n').length,1);await assert.rejects(access(out));});
+test('an unwritable report path is one line with exit 3',async()=>{const dir=await mkdtemp(join(tmpdir(),'nowrite-'));const r=run([join(dir,'missing','out.html')]);assert.equal(r.status,3);assert.match(r.stderr,/could not be written \(ENOENT\)/);assert.doesNotMatch(r.stderr,/\n\s+at /);});
+test('timeouts and unknown errors stay one line',()=>{assert.match(explain(Object.assign(Error('x\ny'),{name:'TimeoutError'})),/took too long/);assert.equal(explain(Error('first\nsecond')),'first');});

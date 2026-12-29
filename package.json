@@ -1,0 +1,11 @@
+{
+  "name": "demo-proof",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test && node proof.mjs previews.html && node browser-check.cjs previews"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
