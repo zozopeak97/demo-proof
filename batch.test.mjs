@@ -11,3 +11,10 @@ test('several pages get one report each and an index, and one bad file does not 
  const index=await readFile(join(out,'index.html'),'utf8');assert.match(index,/3 pages: 1 pass, 1 fail, 1 not checked/);assert.match(index,/wide &amp; long\.html/);assert.match(index,/href="03-wide-long\.html"/);assert.doesNotMatch(index,/href="02-/);assert.match(index,/No horizontal overflow · /);assert.equal(index.match(/No horizontal overflow/g).length,1);assert.doesNotMatch(index,/Keyboard focus|Reduced motion/);assert.match(r.stdout,/FAIL .*wide & long\.html: No horizontal overflow/);
  assert.equal(spawnSync(process.execPath,[cli,'--focus=a'],{encoding:'utf8'}).status,3);
 });
+
+test('attention-only hides passing pages from the index but keeps them counted',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'attention-')),ex=fileURLToPath(new URL('./examples/',import.meta.url));
+ const go=(out,...pages)=>spawnSync(process.execPath,[cli,'--attention-only',`--settings=${join(ex,'checks.json')}`,`--out-dir=${join(dir,out)}`,...pages.map(p=>join(ex,p))],{encoding:'utf8'});
+ assert.equal(go('a','page.html','wide.html').status,1);const a=await readFile(join(dir,'a','index.html'),'utf8');assert.match(a,/2 pages: 1 pass, 1 fail, 0 not checked/);assert.match(a,/wide\.html/);assert.doesNotMatch(a,/>page\.html</);
+ assert.equal(go('b','page.html').status,0);assert.match(await readFile(join(dir,'b','index.html'),'utf8'),/No page needs attention/);
+});

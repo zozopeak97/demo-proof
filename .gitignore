@@ -4,3 +4,6 @@ previews/
 *.key
 __pycache__/
 previews.html
+demo.html
+page-check.html
+reports/
