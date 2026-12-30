@@ -19,16 +19,18 @@ Open `demo.html`. In the sample, "Before" fails two checks on purpose and "After
 Check one page of your own:
 
 ```sh
-node proof.mjs --after page.html --focus "a" --motion ".hero" --out page-check.html
+node proof.mjs --after examples/page.html --focus "a" --motion ".hero" --out page-check.html
 ```
 
 `--focus` is the element the first Tab should reach. `--motion` is an element that must stay still when reduced motion is on. If the page links its own stylesheet, name it with `--after-style page.css`. Add `--before old.html` to compare two versions.
 
-Save `{"focus":"a","motion":".hero"}` as `checks.json` to check several pages at once, then open `reports/index.html`:
+Check several pages at once, then open `reports/index.html`:
 
 ```sh
-node batch.mjs --settings checks.json --out-dir reports a.html b.html
+node batch.mjs --settings examples/checks.json --out-dir reports examples/page.html examples/wide.html
 ```
+
+The second example is too wide for a phone on purpose, so this run ends with exit code 1. Add `--attention-only` to list only the pages that failed or could not be checked. The totals still count every page.
 
 ## Details
 
@@ -61,7 +63,13 @@ node proof.mjs demo.html
 لفحص صفحة من عندك:
 
 ```sh
-node proof.mjs --after page.html --focus "a" --motion ".hero" --out page-check.html
+node proof.mjs --after examples/page.html --focus "a" --motion ".hero" --out page-check.html
+```
+
+لفحص عدة صفحات مرة واحدة، ثم افتح `reports/index.html`. الصفحة الثانية عريضة عن قصد، لذلك تنتهي التشغيلة برمز 1. أضف `--attention-only` لتظهر فقط الصفحات التي تحتاج انتباهًا:
+
+```sh
+node batch.mjs --settings examples/checks.json --out-dir reports examples/page.html examples/wide.html
 ```
 
 </div>
