@@ -9,3 +9,18 @@ test('a single page is checked on its own, and its failures set the exit code',a
  const go=focus=>spawnSync(process.execPath,[fileURLToPath(new URL('./proof.mjs',import.meta.url)),'--after',join(dir,'p.html'),'--focus',focus,'--motion','.m','--out',join(dir,'o.html')],{encoding:'utf8'});
  const ok=go('a');assert.equal(ok.status,0);assert.deepEqual(JSON.parse(ok.stdout).map(r=>r.label),['Page']);const out=await readFile(join(dir,'o.html'),'utf8');assert.match(out,/no earlier version to compare/);assert.doesNotMatch(out,/What changed|id="pair-/);
  assert.equal(go('button').status,1);});
+
+test('an empty or binary page is refused instead of reported as failing', async () => {
+  const { mkdtemp, writeFile } = await import('node:fs/promises');
+  const { spawnSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const dir = await mkdtemp(join(tmpdir(), 'demo-proof-bad-'));
+  for (const [name, body, said] of [['empty.html', ' \n', /file is empty/], ['binary.html', 'PNG\u0000\u0001', /not a text HTML file/]]) {
+    await writeFile(join(dir, name), body);
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./proof.mjs', import.meta.url)), '--after', join(dir, name), '--focus', 'a', '--motion', 'svg', '--out', join(dir, 'out.html')], { encoding: 'utf8' });
+    assert.equal(r.status, 3);
+    assert.match(r.stderr, said);
+  }
+});

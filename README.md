@@ -16,7 +16,7 @@ npx playwright install chromium
 node proof.mjs demo.html
 ```
 
-Open `demo.html`. In the sample, "Before" fails two checks on purpose and "After" passes.
+Open `demo.html`. In the sample, "Before" fails two checks on purpose and "After" passes. Drag the slider, or use the arrow keys, to wipe between the two captures.
 
 Check one page of your own:
 
@@ -60,7 +60,7 @@ npx playwright install chromium
 node proof.mjs demo.html
 ```
 
-افتح `demo.html`. في المثال، نسخة "قبل" تفشل في فحصين عن قصد ونسخة "بعد" تنجح.
+افتح `demo.html`. في المثال، نسخة "قبل" تفشل في فحصين عن قصد ونسخة "بعد" تنجح. اسحب المؤشر، أو استعمل الأسهم، لتقارن اللقطتين فوق بعض.
 
 لفحص صفحة من عندك:
 

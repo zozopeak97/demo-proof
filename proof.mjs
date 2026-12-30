@@ -23,7 +23,12 @@ async function approvedHTML(path,label){
  let s;try{s=await stat(path);}catch(e){stop(e.code==='ENOENT'?`the ${label} file was not found: ${path}`:`the ${label} file could not be opened (${e.code}): ${path}`);}
  if(!s.isFile())stop(`the ${label} path is not a file: ${path}`);
  if(s.size>512_000)stop(`the ${label} file is ${Math.ceil(s.size/1000)} KB; the limit is 512 KB: ${path}`);
- try{return await readFile(path,'utf8');}catch(e){stop(`the ${label} file could not be read (${e.code}): ${path}`);}
+ let body;try{body=await readFile(path,'utf8');}catch(e){stop(`the ${label} file could not be read (${e.code}): ${path}`);}
+ if(!label.endsWith('stylesheet')){
+  if(!body.trim())stop(`the ${label} file is empty: ${path}`);
+  if(body.includes('\0'))stop(`the ${label} file is not a text HTML file: ${path}`);
+ }
+ return body;
 }
 const nextFocus=config.sample?'a[href="#notes"]':config['next-focus'];
 const variants=config.sample?[fixture(false),fixture(true)]:[...(config.before===undefined?[]:[await approvedHTML(config.before,'before')]),await approvedHTML(config.after,config.before===undefined?'page':'after')];
