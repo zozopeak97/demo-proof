@@ -4,6 +4,8 @@ Browser evidence for a page change: screenshots plus keyboard focus, reduced mot
 
 <p dir="rtl" lang="ar">دليل من المتصفح على تعديل صفحة: لقطات شاشة وفحوصات لتركيز الكيبورد وتقليل الحركة والتمرير الأفقي، في تقرير عربي وإنكليزي.</p>
 
+![The sample report: before and after checks in English and Arabic](screenshot.png)
+
 ## Try it
 
 You need Node.js 22 or newer. Nothing is uploaded anywhere.
