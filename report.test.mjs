@@ -9,3 +9,12 @@ test('the first line says how the newest version did, in both languages',async()
  const before={label:'Before',checks:{keyboard:false,motion:true,layout:false}},after={label:'After',checks:{keyboard:true,motion:false,layout:false}};
  const v=verdict([before,after]);assert.equal(v.ok,false);assert.equal(v.en,'After: 2 of 3 checks fail: Reduced motion, No horizontal overflow. Since before: 1 fixed, 1 newly failing.');assert.match(v.ar,/الفحوصات الفاشلة 2 من 3/);
  const one=verdict([{label:'Page',checks:{keyboard:true,motion:true,layout:true}}]);assert.equal(one.ok,true);assert.equal(one.en,'This page: all 3 checks pass.');assert.doesNotMatch(one.ar,/قبل/);});
+
+test('the table has one cell per check, version and width, and marks the failing one', async () => {
+ const { matrix } = await import('./report.mjs');
+ const cell = ok => ({ ok, detail: '', detailAr: '' });
+ const side = (label, phone) => ({ label, checks: {}, detail: { desktop: { layout: cell(true) }, mobile: { layout: cell(phone) } } });
+ const table = matrix([side('Before', false), side('After', true)]);
+ assert.match(table, /<td class="pass">PASS<\/td><td class="fail">FAIL<\/td><td class="pass">PASS<\/td><td class="pass">PASS<\/td>/);
+ assert.equal(matrix([row('Page', {})]), '');
+});

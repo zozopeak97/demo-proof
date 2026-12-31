@@ -24,3 +24,27 @@ test('an empty or binary page is refused instead of reported as failing', async 
     assert.match(r.stderr, said);
   }
 });
+
+test('a report never replaces an input or another file of yours, but does replace an old report', async () => {
+  const { mkdtemp, writeFile, readFile } = await import('node:fs/promises');
+  const { spawnSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const dir = await mkdtemp(join(tmpdir(), 'demo-proof-keep-'));
+  const page = '<!doctype html><title>Mine</title><a href="#x">x</a><svg></svg>';
+  const script = name => fileURLToPath(new URL(name, import.meta.url));
+  const run = (name, args) => spawnSync(process.execPath, [script(name), ...args], { encoding: 'utf8' });
+  const input = join(dir, 'index.html'), other = join(dir, 'notes.html'), checks = ['--focus=a', '--motion=svg'];
+  await writeFile(input, page);
+  await writeFile(other, page);
+  for (const [name, args] of [['./proof.mjs', [`--after=${input}`, ...checks, `--out=${input}`]], ['./proof.mjs', [other]], ['./batch.mjs', [`--out-dir=${dir}`, ...checks, input]]]) {
+    const r = run(name, args);
+    assert.equal(r.status, 3, r.stderr);
+    assert.match(r.stderr, /overwrite|not overwriting/i);
+  }
+  assert.equal(await readFile(input, 'utf8'), page);
+  assert.equal(await readFile(other, 'utf8'), page);
+  const out = join(dir, 'report.html');
+  for (let i = 0; i < 2; i++) assert.notEqual(run('./proof.mjs', [`--after=${input}`, ...checks, `--out=${out}`]).status, 3);
+});

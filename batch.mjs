@@ -5,6 +5,7 @@ import {mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {basename,extname,join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {labels} from './report.mjs';
+import {refusal} from './options.mjs';
 import {fileURLToPath} from 'node:url';
 const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function stop(message){console.error(`Demo Proof: ${message}`);process.exit(3);}
@@ -13,8 +14,11 @@ try{({values,positionals:pages}=parseArgs({allowPositionals:true,options:{focus:
 if(!values['out-dir']||!pages.length||pages.length>20)stop('give --out-dir and 1 to 20 pages.');
 const shared=['focus','next-focus','motion','settings'].flatMap(k=>values[k]===undefined?[]:[`--${k}=${values[k]}`]);
 try{mkdirSync(values['out-dir'],{recursive:true});}catch(e){stop(`the output folder could not be made (${e.code}).`);}
+const names=pages.map((page,i)=>`${String(i+1).padStart(2,'0')}-${basename(page,extname(page)).replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,40)||'page'}.html`);
+// Checked for every file first, so nothing is removed or written when one of them would be lost.
+for(const name of ['index.html',...names]){const refused=refusal(join(values['out-dir'],name),[...pages,values.settings]);if(refused)stop(refused);}
 const rows=pages.map((page,i)=>{
-  const file=`${String(i+1).padStart(2,'0')}-${basename(page,extname(page)).replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,40)||'page'}.html`;
+  const file=names[i];
   rmSync(join(values['out-dir'],file),{force:true});
   const run=spawnSync(process.execPath,[fileURLToPath(new URL('./proof.mjs',import.meta.url)),`--after=${page}`,...shared,`--out=${join(values['out-dir'],file)}`],{encoding:'utf8'});
   const state=run.status===0?'pass':run.status===1?'fail':'error';

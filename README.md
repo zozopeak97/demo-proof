@@ -16,7 +16,7 @@ npx playwright install chromium
 node proof.mjs demo.html
 ```
 
-Open `demo.html`. In the sample, "Before" fails two checks on purpose and "After" passes. Drag the slider, or use the arrow keys, to wipe between the two captures.
+Open `demo.html`. A table at the top shows each check at desktop and phone width. In the sample, "Before" fails two checks on purpose and "After" passes. Drag the slider, or use the arrow keys, to wipe between the two captures.
 
 Check one page of your own:
 
@@ -36,7 +36,7 @@ The second example is too wide for a phone on purpose, so this run ends with exi
 
 ## Details
 
-Input files are local static HTML, 512 KB each. Scripts, downloads and network requests are blocked, so it cannot test JavaScript-driven interfaces. Focus means the target receives the first Tab and has a visible outline at both widths. `--next-focus` also checks a second Tab and Shift+Tab back. Exit code 1 means a check failed, 3 means the input could not be used. These are targeted checks, not a full accessibility audit.
+Input files are local static HTML, 512 KB each. A report replaces an older Demo Proof report, but never one of your inputs or any other file. Scripts, downloads and network requests are blocked, so it cannot test JavaScript-driven interfaces. Focus means the target receives the first Tab and has a visible outline at both widths. `--next-focus` also checks a second Tab and Shift+Tab back. Exit code 1 means a check failed, 3 means the input could not be used. These are targeted checks, not a full accessibility audit.
 
 ## Tests
 

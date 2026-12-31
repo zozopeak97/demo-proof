@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { fixture } from './fixture.mjs';
 import { report, changesText } from './report.mjs';
-import { options } from './options.mjs';
+import { options, refusal } from './options.mjs';
 import { culprits } from './overflow.mjs';
 import { inlineStylesheet, reaches } from './styles.mjs';
 import { basename } from 'node:path';
@@ -11,6 +11,8 @@ import { describe, describeTabOrder, noteOutline } from './diagnostics.mjs';
 // Exit 1 means a check failed; exit 3 means the input could not be used and no report was written.
 function stop(message){console.error(`Demo Proof: ${message}`);process.exit(3);}
 let config;try{config=options(process.argv.slice(2));}catch(e){stop(e.message);}
+const refused=refusal(config.out,['before','after','before-style','after-style','settings'].map(k=>config[k]));
+if(refused)stop(refused);
 const rows=[], warnings=new Set();
 // Playwright's screenshot of a right-to-left page that overflows is taken from the wrong offset. Chromium's own is not.
 async function capture(page){

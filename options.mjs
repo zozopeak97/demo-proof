@@ -1,5 +1,15 @@
 import {parseArgs} from 'node:util';
 import {readFileSync,statSync} from 'node:fs';
+// A report may replace an earlier Demo Proof report, never an input or anyone's own file.
+export function refusal(out,inputs=[]){
+ const info=path=>{try{return statSync(path);}catch{return null;}};
+ const target=info(out);
+ if(!target?.isFile())return null;
+ if(inputs.some(path=>{const s=path===undefined?null:info(path);return s&&s.dev===target.dev&&s.ino===target.ino;}))return `the report would overwrite one of your input files: ${out}. Choose another output name.`;
+ if(!target.size)return null;
+ let head;try{head=readFileSync(out,'utf8').slice(0,400);}catch{head='';}
+ return /<title>Demo Proof( index)?<\/title>/.test(head)?null:`not overwriting a file that is not a Demo Proof report: ${out}. Choose another output name.`;
+}
 // The file holds the check selectors only. It cannot name pages, stylesheets or outputs, and a flag wins over it.
 function fromSettings(path){
  let text;try{const s=statSync(path);if(!s.isFile()||s.size>10_000)throw Error('size');text=readFileSync(path,'utf8');}
