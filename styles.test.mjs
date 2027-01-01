@@ -12,7 +12,7 @@ test('a named stylesheet is applied with no request and no other file read',asyn
   await writeFile(join(dir,'secret.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><rect width="90" height="90" fill="#f0f"/></svg>');
   await writeFile(join(dir,'other.css'),'body{background:#f0f !important}');
   const near=pathToFileURL(join(dir,'secret.svg'));
-  await writeFile(join(dir,'site.css'),`@import "other.css";@import url(${web}/import.css);body{margin:0;background:#0a0}a:focus-visible{outline:3px solid}.box{width:90px;height:90px;background-image:url(secret.svg),url(${near}),url(${web}/bg.png)}@font-face{font-family:x;src:url(${web}/f.woff2)}.box{font-family:x}`);
+  await writeFile(join(dir,'site.css'),`@import "other.css";@import url(${web}/import.css);body{margin:0;background:#0a0}a{color:#000}a:focus-visible{outline:3px solid}.box{width:90px;height:90px;background-image:url(secret.svg),url(${near}),url(${web}/bg.png)}@font-face{font-family:x;src:url(${web}/f.woff2)}.box{font-family:x}`);
   await writeFile(join(dir,'p.html'),`<!doctype html><link rel="stylesheet" href="./site.css?v=2"><link rel="stylesheet" href="${web}/remote.css"><body><div class="box">a</div><a href="#x">Go</a><img src="secret.svg"><img src="${web}/i.png"></body>`);
   const log=join(root,'reads.log'),spy=join(root,'spy.mjs');
   await writeFile(spy,`import fs from 'node:fs';import {syncBuiltinESMExports} from 'node:module';const add=fs.appendFileSync;

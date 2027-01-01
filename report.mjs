@@ -1,6 +1,6 @@
 const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arabic={Before:'قبل',After:'بعد',Page:'الصفحة'};
-export const labels={tabOrder:['Forward and reverse Tab','ترتيب التنقّل بالكيبورد'],keyboard:['Keyboard focus','تركيز الكيبورد'],motion:['Reduced motion','تقليل الحركة'],layout:['No horizontal overflow','بدون تمرير أفقي']};
+export const labels={tabOrder:['Forward and reverse Tab','ترتيب التنقّل بالكيبورد'],keyboard:['Keyboard focus','تركيز الكيبورد'],motion:['Reduced motion','تقليل الحركة'],layout:['No horizontal overflow','بدون تمرير أفقي'],contrast:['Text contrast','تباين النص']};
 function viewportEvidence(r,i){
  const groups=[['desktop','Desktop','1024px','سطح المكتب'],['mobile','Phone','375px','الهاتف']];
  return `<fieldset class="view-switch"><legend>${h(r.label)} evidence viewport · <span lang="ar" dir="rtl">قياس الفحص (${arabic[r.label]})</span></legend>${groups.map(([key,name,width,ar],j)=>`<input type="radio" class="${key}-choice" name="viewport-${i}" id="viewport-${i}-${key}" ${!j?'checked':''}><label for="viewport-${i}-${key}">${name} · ${width} · <span lang="ar" dir="rtl">${ar}</span></label>`).join('')}${groups.map(([key,name,width,ar])=>`<section class="evidence ${key}-panel"><h3>${name} · ${width} · <span lang="ar" dir="rtl">${ar}</span></h3><ul>${Object.entries(r.detail[key]).map(([k,{ok,detail,detailAr}])=>`<li><strong class="${ok?'pass':'fail'}">${ok?'PASS':'FAIL'}</strong><span>${h(labels[k][0])}: ${h(detail)}<span class="ar" lang="ar" dir="rtl">${h(labels[k][1])}: ${h(detailAr)}</span></span></li>`).join('')}</ul></section>`).join('')}</fieldset>`;
@@ -62,6 +62,7 @@ const expected={
  keyboard:['The first Tab reaches the target and its outline is visible.','تصل ضغطة Tab الأولى إلى العنصر ويظهر إطار التركيز.'],
  motion:['Nothing keeps animating when reduced motion is on.','لا تستمر أي حركة عند تفعيل تقليل الحركة.'],
  layout:['The page fits the screen with no sideways scrolling.','تتّسع الصفحة داخل الشاشة بدون تمرير أفقي.'],
+ contrast:['Text stands out enough from its background (WCAG AA).','يتميّز النص بوضوح عن خلفيته (WCAG AA).'],
 };
 // Plain text for a bug tracker or a chat: only the failed checks, each with its width, what should happen and what did.
 export function bugText(row){

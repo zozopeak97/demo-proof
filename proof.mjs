@@ -6,6 +6,7 @@ import { options, refusal } from './options.mjs';
 import { culprits } from './overflow.mjs';
 import { inlineStylesheet, reaches } from './styles.mjs';
 import { basename } from 'node:path';
+import { readContrast, describeContrast } from './contrast.mjs';
 import { explain } from './failures.mjs';
 import { describe, describeTabOrder, noteOutline } from './diagnostics.mjs';
 // Exit 1 means a check failed; exit 3 means the input could not be used and no report was written.
@@ -58,6 +59,9 @@ try{
     if(linked.others.length)warnings.add(`the ${sides[index]==='after'&&variants.length===1?'page':`${sides[index]} page`} links stylesheets that were not loaded: ${linked.others.join(', ')}. Name one with --${sides[index]}-style.`);
     await page.evaluate(()=>document.fonts.ready);
     const focus=config.focus||'a[href="#specimen"]', motion=config.motion||'svg';
+    // Measured before any key press, so a focus style does not stand in for the resting colours.
+    const contrast=describeContrast(await page.evaluate(readContrast));
+    if(!contrast)warnings.add(`text contrast was not checked on the ${variants.length===1?'page':`${sides[index]} page`} at ${width}px: no text could be measured.`);
     await page.keyboard.press('Tab');
     const raw=await page.evaluate(({focus,motion})=>{
       function select(s){try{return {items:[...document.querySelectorAll(s)],invalid:false};}catch{return {items:[],invalid:true};}}
@@ -67,6 +71,7 @@ try{
         active:moving.items.filter(e=>e.getAnimations({subtree:true}).length>0).length,width:innerWidth,scroll:document.documentElement.scrollWidth};
     },{focus,motion});
     detail[view]=describe({...raw,culprits:raw.scroll===raw.width?[]:await page.evaluate(culprits)});
+    if(contrast)detail[view].contrast=contrast;
     if(nextFocus){
      await page.keyboard.press('Tab');
      const second=await page.evaluate(selector=>{try{const targets=document.querySelectorAll(selector);return targets.length===1&&targets[0]===document.activeElement;}catch{return false;}},nextFocus);

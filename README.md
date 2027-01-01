@@ -1,8 +1,8 @@
 # Demo Proof · دليل المعاينة
 
-Browser evidence for a page change: screenshots plus keyboard focus, reduced motion and sideways-scroll checks, in an English and Arabic report.
+Browser evidence for a page change: screenshots plus keyboard focus, reduced motion, sideways-scroll and text contrast checks, in an English and Arabic report.
 
-<p dir="rtl" lang="ar">دليل من المتصفح على تعديل صفحة: لقطات شاشة وفحوصات لتركيز الكيبورد وتقليل الحركة والتمرير الأفقي، في تقرير عربي وإنكليزي.</p>
+<p dir="rtl" lang="ar">دليل من المتصفح على تعديل صفحة: لقطات شاشة وفحوصات لتركيز الكيبورد وتقليل الحركة والتمرير الأفقي وتباين النص، في تقرير عربي وإنكليزي.</p>
 
 ![The sample report: before and after checks in English and Arabic](screenshot.png)
 
@@ -36,7 +36,7 @@ The second example is too wide for a phone on purpose, so this run ends with exi
 
 ## Details
 
-Input files are local static HTML, 512 KB each. A report replaces an older Demo Proof report, but never one of your inputs or any other file. Scripts, downloads and network requests are blocked, so it cannot test JavaScript-driven interfaces. Focus means the target receives the first Tab and has a visible outline at both widths. `--next-focus` also checks a second Tab and Shift+Tab back. Exit code 1 means a check failed, 3 means the input could not be used. These are targeted checks, not a full accessibility audit.
+Input files are local static HTML, 512 KB each. A report replaces an older Demo Proof report, but never one of your inputs or any other file. Scripts, downloads and network requests are blocked, so it cannot test JavaScript-driven interfaces. Text contrast follows WCAG AA (4.5:1, or 3:1 for large text), measured against solid background colours. Text over images, gradients or effects is counted as not measured, and if no text can be measured the check is left out with a warning. Text inside SVG and form fields is not measured. Focus means the target receives the first Tab and has a visible outline at both widths. `--next-focus` also checks a second Tab and Shift+Tab back. Exit code 1 means a check failed, 3 means the input could not be used. These are targeted checks, not a full accessibility audit.
 
 ## Tests
 
