@@ -16,7 +16,7 @@ npx playwright install chromium
 node proof.mjs demo.html
 ```
 
-Open `demo.html`. A table at the top shows each check at desktop and phone width. In the sample, "Before" fails two checks on purpose and "After" passes. Drag the slider, or use the arrow keys, to wipe between the two captures.
+Open `demo.html`. A table at the top shows each check at desktop and phone width. A version with failed checks also has **Copy as bug report**: the screen width, what was expected and what happened, in English and Arabic. In the sample, "Before" fails two checks on purpose and "After" passes. Drag the slider, or use the arrow keys, to wipe between the two captures.
 
 Check one page of your own:
 

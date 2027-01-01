@@ -18,3 +18,19 @@ test('the table has one cell per check, version and width, and marks the failing
  assert.match(table, /<td class="pass">PASS<\/td><td class="fail">FAIL<\/td><td class="pass">PASS<\/td><td class="pass">PASS<\/td>/);
  assert.equal(matrix([row('Page', {})]), '');
 });
+
+test('the bug text lists only failures, merges identical widths and stays out of passing reports', async () => {
+ const { bugText } = await import('./report.mjs');
+ const cell = (ok, detail) => ({ ok, detail, detailAr: detail });
+ const r = { label: 'Page', checks: {}, desktop: '', mobile: '', detail: {
+  desktop: { keyboard: cell(false, 'no outline'), motion: cell(true, 'still'), layout: cell(true, 'fits') },
+  mobile: { keyboard: cell(false, 'no outline'), motion: cell(true, 'still'), layout: cell(false, '</textarea><b>wide') } } };
+ const text = bugText(r);
+ assert.match(text, /^Bug report\n1\. Keyboard focus\n   Screen: Desktop 1024px and Phone 375px\n   Expected: .+\n   Happened: no outline\n2\. No horizontal overflow\n   Screen: Phone 375px\n/);
+ assert.doesNotMatch(text, /Reduced motion|still/);
+ assert.match(text, /تقرير خلل/);
+ assert.doesNotMatch(report([r]), /<b>wide/);
+ const fine = { ...r, detail: { desktop: { motion: cell(true, 'still') }, mobile: {} } };
+ assert.equal(bugText(fine), '');
+ assert.doesNotMatch(report([fine]), /class="bug"/);
+});
