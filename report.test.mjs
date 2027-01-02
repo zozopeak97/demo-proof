@@ -34,3 +34,9 @@ test('the bug text lists only failures, merges identical widths and stays out of
  assert.equal(bugText(fine), '');
  assert.doesNotMatch(report([fine]), /class="bug"/);
 });
+
+test('a check that only one version has is listed, not silently dropped', () => {
+ const rows = [row('Before', { layout: true, labels: false }), row('After', { layout: true })];
+ assert.match(changesText(rows), /Checked in only one version \(1\):\n  - Form field labels/);
+ assert.doesNotMatch(changesText(rows), /No check changed/);
+});

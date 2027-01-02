@@ -7,6 +7,7 @@ import { culprits } from './overflow.mjs';
 import { inlineStylesheet, reaches } from './styles.mjs';
 import { basename } from 'node:path';
 import { readContrast, describeContrast } from './contrast.mjs';
+import { readLabels, describeLabels } from './labels.mjs';
 import { explain } from './failures.mjs';
 import { describe, describeTabOrder, noteOutline } from './diagnostics.mjs';
 // Exit 1 means a check failed; exit 3 means the input could not be used and no report was written.
@@ -62,6 +63,7 @@ try{
     // Measured before any key press, so a focus style does not stand in for the resting colours.
     const contrast=describeContrast(await page.evaluate(readContrast));
     if(!contrast)warnings.add(`text contrast was not checked on the ${variants.length===1?'page':`${sides[index]} page`} at ${width}px: no text could be measured.`);
+    const fieldLabels=describeLabels(await page.evaluate(readLabels));
     await page.keyboard.press('Tab');
     const raw=await page.evaluate(({focus,motion})=>{
       function select(s){try{return {items:[...document.querySelectorAll(s)],invalid:false};}catch{return {items:[],invalid:true};}}
@@ -72,6 +74,7 @@ try{
     },{focus,motion});
     detail[view]=describe({...raw,culprits:raw.scroll===raw.width?[]:await page.evaluate(culprits)});
     if(contrast)detail[view].contrast=contrast;
+    if(fieldLabels)detail[view].labels=fieldLabels;
     if(nextFocus){
      await page.keyboard.press('Tab');
      const second=await page.evaluate(selector=>{try{const targets=document.querySelectorAll(selector);return targets.length===1&&targets[0]===document.activeElement;}catch{return false;}},nextFocus);

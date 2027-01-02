@@ -1,6 +1,6 @@
 const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arabic={Before:'قبل',After:'بعد',Page:'الصفحة'};
-export const labels={tabOrder:['Forward and reverse Tab','ترتيب التنقّل بالكيبورد'],keyboard:['Keyboard focus','تركيز الكيبورد'],motion:['Reduced motion','تقليل الحركة'],layout:['No horizontal overflow','بدون تمرير أفقي'],contrast:['Text contrast','تباين النص']};
+export const labels={tabOrder:['Forward and reverse Tab','ترتيب التنقّل بالكيبورد'],keyboard:['Keyboard focus','تركيز الكيبورد'],motion:['Reduced motion','تقليل الحركة'],layout:['No horizontal overflow','بدون تمرير أفقي'],contrast:['Text contrast','تباين النص'],labels:['Form field labels','عناوين حقول النموذج']};
 function viewportEvidence(r,i){
  const groups=[['desktop','Desktop','1024px','سطح المكتب'],['mobile','Phone','375px','الهاتف']];
  return `<fieldset class="view-switch"><legend>${h(r.label)} evidence viewport · <span lang="ar" dir="rtl">قياس الفحص (${arabic[r.label]})</span></legend>${groups.map(([key,name,width,ar],j)=>`<input type="radio" class="${key}-choice" name="viewport-${i}" id="viewport-${i}-${key}" ${!j?'checked':''}><label for="viewport-${i}-${key}">${name} · ${width} · <span lang="ar" dir="rtl">${ar}</span></label>`).join('')}${groups.map(([key,name,width,ar])=>`<section class="evidence ${key}-panel"><h3>${name} · ${width} · <span lang="ar" dir="rtl">${ar}</span></h3><ul>${Object.entries(r.detail[key]).map(([k,{ok,detail,detailAr}])=>`<li><strong class="${ok?'pass':'fail'}">${ok?'PASS':'FAIL'}</strong><span>${h(labels[k][0])}: ${h(detail)}<span class="ar" lang="ar" dir="rtl">${h(labels[k][1])}: ${h(detailAr)}</span></span></li>`).join('')}</ul></section>`).join('')}</fieldset>`;
@@ -25,7 +25,7 @@ function wipe(rows){
 function grouped(rows){
  const [before,after]=rows.map(r=>r.checks),keys=Object.keys({...before,...after});
  const pick=test=>keys.filter(k=>test(before[k],after[k]));
- const groups=[['broke','fail','Newly failing','صار يفشل',pick((b,a)=>b===true&&a===false)],['fixed','pass','Fixed','تم إصلاحه',pick((b,a)=>b===false&&a===true)],['still','fail','Failing in both','يفشل قبل وبعد',pick((b,a)=>b===false&&a===false)]].filter(g=>g[4].length);
+ const groups=[['broke','fail','Newly failing','صار يفشل',pick((b,a)=>b===true&&a===false)],['fixed','pass','Fixed','تم إصلاحه',pick((b,a)=>b===false&&a===true)],['still','fail','Failing in both','يفشل قبل وبعد',pick((b,a)=>b===false&&a===false)],['one-side','','Checked in only one version','فُحص في نسخة واحدة فقط',pick((b,a)=>(b===undefined)!==(a===undefined))]].filter(g=>g[4].length);
  return {groups,changed:pick((b,a)=>b!==a).length};
 }
 export function changesText(rows){
@@ -63,6 +63,7 @@ const expected={
  motion:['Nothing keeps animating when reduced motion is on.','لا تستمر أي حركة عند تفعيل تقليل الحركة.'],
  layout:['The page fits the screen with no sideways scrolling.','تتّسع الصفحة داخل الشاشة بدون تمرير أفقي.'],
  contrast:['Text stands out enough from its background (WCAG AA).','يتميّز النص بوضوح عن خلفيته (WCAG AA).'],
+ labels:['Every form field has a label that can be seen.','لكل حقل في النموذج عنوان ظاهر.'],
 };
 // Plain text for a bug tracker or a chat: only the failed checks, each with its width, what should happen and what did.
 export function bugText(row){
